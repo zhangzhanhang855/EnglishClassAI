@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gemini · Classroom Big Screen Showcase</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/specular-button.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Google+Sans+Display:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    * { font-family: 'Google Sans', -apple-system, BlinkMacSystemFont, sans-serif; -webkit-font-smoothing: antialiased; }
+    body {
+      min-height: 100vh;
+      background-color: #f3f6fc;
+      background-image:
+        radial-gradient(circle at 8% 12%, rgba(66, 133, 244, 0.13) 0%, transparent 40%),
+        radial-gradient(circle at 92% 14%, rgba(155, 114, 203, 0.13) 0%, transparent 42%),
+        radial-gradient(circle at 50% 96%, rgba(217, 101, 112, 0.09) 0%, transparent 48%);
+      color: #1f1f1f;
+    }
+    .mono-timer { font-family: 'JetBrains Mono', monospace; }
+    #teacherQrBox img, #teacherQrBox canvas,
+    #largeQrBox img, #largeQrBox canvas {
+      width: 100% !important;
+      height: 100% !important;
+    }
+    @keyframes blinkUrgent { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+    .timer-urgent { color: #c5221f !important; animation: blinkUrgent 1s infinite; }
+    @keyframes fadeSlide { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .comment-enter { animation: fadeSlide 0.3s ease; }
+  </style>
+</head>
+<body class="flex flex-col">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-40 flex items-center justify-between px-8 py-4 bg-[#f3f6fc]/80 backdrop-blur-xl border-b border-black/[0.08] gap-5 flex-wrap">
+    <!-- Top-Left QR Code -->
+    <div
+      onclick="openQrModal()"
+      title="Click to enlarge QR Code"
+      class="flex items-center gap-3.5 bg-white py-2.5 pl-3 pr-5 rounded-[18px] border border-black/[0.08] shadow-[0_4px_16px_rgba(23,35,64,0.06)] cursor-pointer hover:-translate-y-0.5 hover:shadow-[0_8px_22px_rgba(66,133,244,0.14)] transition"
+    >
+      <div id="teacherQrBox" class="w-[56px] h-[56px] p-1 bg-white rounded-[10px] border border-black/[0.08] flex items-center justify-center"></div>
+      <div class="flex flex-col gap-0.5">
+        <span class="text-[10.5px] font-bold uppercase tracking-wider text-[#4285f4]">Teacher Review Portal</span>
+        <span class="text-[14px] font-bold text-[#1f1f1f]">Scan to Comment</span>
+        <span class="text-[11.5px] text-[#747775]">Click QR to enlarge</span>
+      </div>
+    </div>
+
+    <!-- Center 5min / 3min Classroom Countdown Timer -->
+    <div class="flex items-center gap-2 bg-white py-2 pl-4 pr-3 rounded-full border border-black/[0.08] shadow-[0_4px_16px_rgba(23,35,64,0.05)]">
+      <button
+        id="preset5Btn"
+        onclick="setTimerPreset(300, this)"
+        class="timer-preset px-3.5 py-1.5 rounded-full text-[13px] font-bold bg-gradient-to-r from-[#4285f4]/15 via-[#9b72cb]/15 to-[#d96570]/15 text-[#4285f4] transition"
+      >
+        5 min
+      </button>
+      <button
+        id="preset3Btn"
+        onclick="setTimerPreset(180, this)"
+        class="timer-preset px-3.5 py-1.5 rounded-full text-[13px] font-medium text-[#444746] hover:bg-[#edf2fa] transition"
+      >
+        3 min
+      </button>
+      <div class="w-px h-5 bg-black/[0.08] mx-0.5"></div>
+      <div id="timerDisplay" class="mono-timer text-[20px] font-medium text-[#1f1f1f] min-w-[74px] text-center">05:00</div>
+      <button
+        onclick="toggleTimer()"
+        title="Start / Pause"
+        class="w-[34px] h-[34px] rounded-full bg-[#4285f4] hover:bg-[#3367d6] text-white inline-flex items-center justify-center transition cursor-pointer"
+      >
+        <svg id="playIcon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        <svg id="pauseIcon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" class="hidden"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+      </button>
+      <button
+        onclick="resetTimer()"
+        title="Reset"
+        class="w-[34px] h-[34px] rounded-full bg-[#edf2fa] hover:bg-[#e1e9f8] text-[#1f1f1f] inline-flex items-center justify-center transition cursor-pointer"
+      >
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+      </button>
+    </div>
+
+    <!-- Top-Right Gemini Branding -->
+    <div class="flex items-center gap-3.5">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#e6f4ea] text-[#188038] text-xs font-bold">
+        <span class="w-2 h-2 rounded-full bg-[#188038] animate-pulse"></span>
+        <span>LIVE SYNC</span>
+      </div>
+      <div class="inline-flex items-center gap-2.5 select-none">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+          <defs>
+            <linearGradient id="geminiStarGrad" x1="2" y1="2" x2="26" y2="26" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#4285F4"/>
+              <stop offset="48%" stop-color="#9B72CB"/>
+              <stop offset="100%" stop-color="#D96570"/>
+            </linearGradient>
+          </defs>
+          <path d="M14 2C14.45 9.15 18.85 13.55 26 14C18.85 14.45 14.45 18.85 14 26C13.55 18.85 9.15 14.45 2 14C9.15 13.55 13.55 9.15 14 2Z" fill="url(#geminiStarGrad)"/>
+        </svg>
+        <span class="text-[23px] font-medium tracking-tight text-[#1f1f1f]">Gemini</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Stage -->
+  <main class="flex-1 max-w-[1520px] w-full mx-auto px-8 py-6 flex flex-col gap-5">
+    <div id="groupTabs" class="flex items-center gap-2.5 overflow-x-auto pb-1"></div>
+
+    <!-- Empty Placeholder -->
+    <div id="emptyStage" class="flex-1 flex flex-col items-center justify-center text-center py-16 px-6 bg-white/85 backdrop-blur-xl rounded-[28px] border border-white shadow-[0_14px_44px_-12px_rgba(23,35,64,0.09)]">
+      <svg width="48" height="48" viewBox="0 0 28 28" fill="none">
+        <defs>
+          <linearGradient id="emptyGrad" x1="2" y1="2" x2="26" y2="26" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#4285F4"/>
+            <stop offset="50%" stop-color="#9B72CB"/>
+            <stop offset="100%" stop-color="#D96570"/>
+          </linearGradient>
+        </defs>
+        <path d="M14 2C14.45 9.15 18.85 13.55 26 14C18.85 14.45 14.45 18.85 14 26C13.55 18.85 9.15 14.45 2 14C9.15 13.55 13.55 9.15 14 2Z" fill="url(#emptyGrad)"/>
+      </svg>
+      <h2 class="text-[24px] font-medium mt-4 mb-2 text-[#1f1f1f]">Waiting for Group Submissions on iPads...</h2>
+      <p class="text-[15px] text-[#444746] max-w-[480px] leading-relaxed">
+        Once any group captures their 50–60 word essay on their iPad and clicks Submit, their 2047 Future City and live teacher reviews will appear right here.
+      </p>
+    </div>
+
+    <!-- Active Showcase Grid -->
+    <div id="showcaseGrid" class="hidden flex-1 grid-cols-1 lg:grid-cols-[430px_1fr] gap-6 items-stretch">
+      <!-- Left: Group Essay & Predictions -->
+      <section class="bg-white/85 backdrop-blur-xl border border-white rounded-[28px] shadow-[0_14px_44px_-12px_rgba(23,35,64,0.09)] flex flex-col overflow-hidden">
+        <div class="px-6 py-4 border-b border-black/[0.08] flex items-center justify-between gap-2">
+          <span id="activeGroupBadge" class="text-xs font-bold px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#4285f4]/15 via-[#9b72cb]/15 to-[#d96570]/15 text-[#4285f4]">
+            Group 1
+          </span>
+          <button
+            id="guessBtn"
+            data-specular
+            data-size="sm"
+            data-radius="999"
+            data-tint="#141926"
+            data-tint-opacity="0.95"
+            data-text-color="#ffffff"
+            data-line-color="#93c5fd"
+            onclick="toggleGuessMode()"
+          >
+            Hide Text (4d Guess)
+          </button>
+        </div>
+
+        <div class="p-6 flex-1 flex flex-col justify-between gap-5">
+          <div>
+            <h1 id="activeCityTitle" class="text-[24px] font-bold leading-snug bg-gradient-to-r from-[#4285f4] via-[#9b72cb] to-[#d96570] bg-clip-text text-transparent mb-3">
+              Future City 2047
+            </h1>
+            <div id="activeEssayText" class="text-[17px] leading-[1.72] text-[#1f1f1f] bg-white p-5 rounded-[20px] border border-black/[0.08] transition-all duration-300"></div>
+          </div>
+
+          <div>
+            <div class="text-xs font-bold text-[#747775] mb-2.5 uppercase tracking-wider">
+              Extracted Predictions
+            </div>
+            <div id="activeElements" class="flex flex-wrap gap-2"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Future City Image + Live Teacher Comments Underneath -->
+      <section class="bg-white/85 backdrop-blur-xl border border-white rounded-[28px] shadow-[0_14px_44px_-12px_rgba(23,35,64,0.09)] flex flex-col overflow-hidden">
+        <div class="p-6 flex flex-col gap-5">
+          <div class="w-full h-[440px] rounded-[20px] overflow-hidden bg-[#0f172a] relative border border-black/[0.08]">
+            <img id="activeCityImage" src="" alt="Generated Future City" class="w-full h-full object-cover block" />
+          </div>
+
+          <div class="bg-white rounded-[20px] border border-black/[0.08] px-6 py-4 flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2 text-[14.5px] font-bold text-[#1f1f1f]">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4285f4" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                <span>Teacher Reviews & Comments</span>
+              </div>
+              <span id="commentCounter" class="text-xs text-[#747775]">0 reviews</span>
+            </div>
+
+            <div id="commentsList" class="flex flex-col gap-2.5 max-h-[180px] overflow-y-auto pr-1">
+              <div class="text-[13.5px] text-[#747775] italic py-2">
+                No teacher comments yet. Scan the top-left QR code to post the first review!
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Enlarged QR Modal -->
+  <div id="qrModal" onclick="closeQrModal()" class="hidden fixed inset-0 bg-slate-900/45 backdrop-blur-md z-50 items-center justify-center">
+    <div onclick="event.stopPropagation()" class="bg-white p-9 rounded-[32px] text-center shadow-2xl max-w-[380px] w-[90%]">
+      <span class="text-[11px] font-bold uppercase tracking-wider text-[#4285f4]">Visiting Teachers</span>
+      <h2 class="mt-1.5 text-[22px] font-bold text-[#1f1f1f]">Scan to Review & Comment</h2>
+      <div id="largeQrBox" class="w-[240px] h-[240px] my-5 mx-auto p-3 bg-white rounded-[20px] border border-black/[0.08]"></div>
+      <p id="teacherUrlLabel" class="text-[13px] text-[#444746] mb-6 break-all"></p>
+      <button
+        data-specular
+        data-size="sm"
+        data-radius="999"
+        data-tint="#141926"
+        data-tint-opacity="0.95"
+        data-text-color="#ffffff"
+        data-line-color="#93c5fd"
+        onclick="closeQrModal()"
+      >
+        Close
+      </button>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    let visions = [];
+    let selectedId = null;
+    let isGuessHidden = false;
+    let lastFingerprint = "";
+
+    const teacherUrl = `${window.location.origin}/teacher`;
+    new QRCode(document.getElementById("teacherQrBox"), {
+      text: teacherUrl, width: 120, height: 120, colorDark: "#1f1f1f", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.M
+    });
+    new QRCode(document.getElementById("largeQrBox"), {
+      text: teacherUrl, width: 240, height: 240, colorDark: "#1f1f1f", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.M
+    });
+    document.getElementById("teacherUrlLabel").textContent = teacherUrl;
+
+    function openQrModal() { const m = document.getElementById("qrModal"); m.classList.remove("hidden"); m.classList.add("flex"); }
+    function closeQrModal() { const m = document.getElementById("qrModal"); m.classList.add("hidden"); m.classList.remove("flex"); }
+
+    function showToast(msg, duration = 3200) {
+      const container = document.getElementById("toastContainer");
+      const el = document.createElement("div");
+      el.className = "px-6 py-3 rounded-full bg-[#1f1f1f]/95 text-white text-sm font-medium shadow-xl";
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), duration);
+    }
+
+    let timerSeconds = 300, currentPreset = 300, timerInterval = null, isTimerRunning = false;
+    function renderTimer() {
+      const m = String(Math.floor(timerSeconds / 60)).padStart(2, "0");
+      const s = String(timerSeconds % 60).padStart(2, "0");
+      const el = document.getElementById("timerDisplay");
+      el.textContent = `${m}:${s}`;
+      el.classList.toggle("timer-urgent", timerSeconds <= 30 && timerSeconds > 0);
+    }
+    function setTimerPreset(sec, btn) {
+      pauseTimer(); currentPreset = sec; timerSeconds = sec; renderTimer();
+      document.querySelectorAll(".timer-preset").forEach(b => {
+        b.className = "timer-preset px-3.5 py-1.5 rounded-full text-[13px] font-medium text-[#444746] hover:bg-[#edf2fa] transition";
+      });
+      btn.className = "timer-preset px-3.5 py-1.5 rounded-full text-[13px] font-bold bg-gradient-to-r from-[#4285f4]/15 via-[#9b72cb]/15 to-[#d96570]/15 text-[#4285f4] transition";
+    }
+    function toggleTimer() { isTimerRunning ? pauseTimer() : startTimer(); }
+    function startTimer() {
+      if (timerSeconds <= 0) timerSeconds = currentPreset;
+      isTimerRunning = true;
+      document.getElementById("playIcon").classList.add("hidden");
+      document.getElementById("pauseIcon").classList.remove("hidden");
+      timerInterval = setInterval(() => {
+        timerSeconds--; renderTimer();
+        if (timerSeconds <= 0) { pauseTimer(); showToast("Time is up! Pens down."); }
+      }, 1000);
+    }
+    function pauseTimer() {
+      isTimerRunning = false; clearInterval(timerInterval);
+      document.getElementById("playIcon").classList.remove("hidden");
+      document.getElementById("pauseIcon").classList.add("hidden");
+    }
+    function resetTimer() { pauseTimer(); timerSeconds = currentPreset; renderTimer(); }
+
+    function toggleGuessMode() {
+      isGuessHidden = !isGuessHidden;
+      const essayEl = document.getElementById("activeEssayText");
+      const btn = document.getElementById("guessBtn");
+      if (isGuessHidden) {
+        essayEl.classList.add("blur-[10px]", "select-none", "opacity-40");
+        if (btn.setSpecularLabel) btn.setSpecularLabel("Reveal Text");
+      } else {
+        essayEl.classList.remove("blur-[10px]", "select-none", "opacity-40");
+        if (btn.setSpecularLabel) btn.setSpecularLabel("Hide Text (4d Guess)");
+      }
+    }
+
+    function selectVision(id) { selectedId = id; renderAll(); }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function renderAll() {
+      const tabsEl = document.getElementById("groupTabs");
+      const emptyEl = document.getElementById("emptyStage");
+      const gridEl = document.getElementById("showcaseGrid");
+
+      if (!visions.length) {
+        tabsEl.innerHTML = "";
+        emptyEl.classList.remove("hidden"); emptyEl.classList.add("flex");
+        gridEl.classList.add("hidden"); gridEl.classList.remove("grid");
+        return;
+      }
+
+      emptyEl.classList.add("hidden"); emptyEl.classList.remove("flex");
+      gridEl.classList.remove("hidden"); gridEl.classList.add("grid");
+
+      if (!selectedId || !visions.some(v => v._id === selectedId)) {
+        selectedId = visions[0]._id;
+      }
+
+      tabsEl.innerHTML = visions.map(v => {
+        const isActive = v._id === selectedId;
+        const activeClasses = isActive
+          ? "bg-gradient-to-r from-[#4285f4] via-[#9b72cb] to-[#d96570] text-white border-transparent font-bold shadow-[0_6px_18px_-4px_rgba(66,133,244,0.42)]"
+          : "bg-white text-[#444746] border-black/[0.08] font-medium hover:border-[#4285f4]/40";
+        const badgeClasses = isActive ? "bg-white/25 text-white" : "bg-black/[0.07] text-[#444746]";
+        return `
+          <button onclick="selectVision('${v._id}')" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border text-[13.5px] whitespace-nowrap transition cursor-pointer ${activeClasses}">
+            <span>${escapeHtml(v.groupName)}</span>
+            <span class="text-[11px] px-2 py-0.5 rounded-full ${badgeClasses}">💬 ${(v.comments || []).length}</span>
+          </button>
+        `;
+      }).join("");
+
+      const active = visions.find(v => v._id === selectedId) || visions[0];
+      document.getElementById("activeGroupBadge").textContent = active.groupName;
+      document.getElementById("activeCityTitle").textContent = active.cityTitle;
+      document.getElementById("activeEssayText").textContent = active.essayText;
+
+      const imgEl = document.getElementById("activeCityImage");
+      if (imgEl.src !== active.imageDataUrl) imgEl.src = active.imageDataUrl;
+
+      document.getElementById("activeElements").innerHTML = (active.keyElements || [])
+        .map(el => `<span class="text-[12.5px] font-medium px-3.5 py-1.5 rounded-full bg-white border border-black/[0.08] text-[#444746]">✦ ${escapeHtml(el)}</span>`)
+        .join("");
+
+      const comments = active.comments || [];
+      document.getElementById("commentCounter").textContent = `${comments.length} ${comments.length === 1 ? 'review' : 'reviews'}`;
+      const commentsListEl = document.getElementById("commentsList");
+
+      if (!comments.length) {
+        commentsListEl.innerHTML = `<div class="text-[13.5px] text-[#747775] italic py-2">No teacher comments yet. Visiting teachers can scan the top-left QR code to review!</div>`;
+      } else {
+        commentsListEl.innerHTML = comments.slice().reverse().map(c => `
+          <div class="comment-enter px-4 py-3 rounded-[14px] bg-[#edf2fa] flex flex-col gap-1">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-[#4285f4]">${escapeHtml(c.author || 'Visiting Teacher')}</span>
+              <span class="text-[#747775]">${new Date(c.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+            </div>
+            <div class="text-[14px] leading-snug text-[#1f1f1f]">${escapeHtml(c.text)}</div>
+          </div>
+        `).join("");
+      }
+    }
+
+    async function pollVisions() {
+      try {
+        const res = await fetch("/api/visions");
+        const json = await res.json();
+        if (json.success && Array.isArray(json.data)) {
+          const fingerprint = json.data.map(v => `${v._id}:${(v.comments || []).length}`).join("|");
+          if (fingerprint !== lastFingerprint) {
+            const hadItems = visions.length > 0;
+            const prevCount = visions.length;
+            visions = json.data;
+            if (hadItems && visions.length > prevCount) {
+              selectedId = visions[0]._id;
+              showToast(`New submission arrived from ${visions[0].groupName}!`);
+            }
+            lastFingerprint = fingerprint;
+            renderAll();
+          }
+        }
+      } catch (e) {}
+    }
+
+    renderTimer();
+    pollVisions();
+    setInterval(pollVisions, 3000);
+  </script>
+</body>
+</html>

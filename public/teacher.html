@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Gemini · Visiting Teacher Review Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/specular-button.js" defer></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Google+Sans+Display:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      font-family: 'Google Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    body {
+      min-height: 100vh;
+      background-color: #f4f7fc;
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(66, 133, 244, 0.12) 0%, transparent 42%),
+        radial-gradient(circle at 88% 15%, rgba(155, 114, 203, 0.12) 0%, transparent 45%);
+      color: #1f1f1f;
+    }
+  </style>
+</head>
+<body class="pb-14">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-30 flex items-center justify-between px-4 sm:px-6 py-3.5 bg-[#f4f7fc]/90 backdrop-blur-xl border-b border-black/[0.08] gap-3">
+    <div class="flex items-center gap-2">
+      <span class="text-[12.5px] font-bold text-[#4285f4] bg-gradient-to-r from-[#4285f4]/15 via-[#9b72cb]/15 to-[#d96570]/15 px-3.5 py-1.5 rounded-full">
+        Teacher Review Portal
+      </span>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <button
+        data-specular
+        data-size="sm"
+        data-radius="999"
+        data-tint="#ffffff"
+        data-tint-opacity="0.92"
+        data-text-color="#1f1f1f"
+        data-line-color="#4285f4"
+        data-base-color="#cbd5e1"
+        onclick="loadSubmissions(true)"
+      >
+        Refresh
+      </button>
+
+      <!-- Top-Right Gemini Vector Mark -->
+      <div class="inline-flex items-center gap-2 select-none">
+        <svg width="23" height="23" viewBox="0 0 28 28" fill="none">
+          <defs>
+            <linearGradient id="tGrad" x1="2" y1="2" x2="26" y2="26" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#4285F4"/>
+              <stop offset="50%" stop-color="#9B72CB"/>
+              <stop offset="100%" stop-color="#D96570"/>
+            </linearGradient>
+          </defs>
+          <path d="M14 2C14.45 9.15 18.85 13.55 26 14C18.85 14.45 14.45 18.85 14 26C13.55 18.85 9.15 14.45 2 14C9.15 13.55 13.55 9.15 14 2Z" fill="url(#tGrad)"/>
+        </svg>
+        <span class="text-[20px] font-medium tracking-tight text-[#1f1f1f]">Gemini</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-[680px] mx-auto px-4 pt-4 flex flex-col gap-4.5">
+    <!-- Visiting Teacher Identity Card -->
+    <div class="bg-white/90 backdrop-blur-xl rounded-[24px] p-4.5 border border-white shadow-[0_10px_30px_-10px_rgba(23,35,64,0.08)] flex flex-col gap-2">
+      <div class="flex items-center justify-between">
+        <label for="teacherAuthorInput" class="text-[12.5px] font-bold text-[#444746]">
+            Your Name / Title (Synced live to Big Screen)
+        </label>
+        <span class="text-[11px] text-[#747775]">Optional · Defaults to Visiting Teacher  </span>
+      </div>
+      <input
+        type="text"
+        id="teacherAuthorInput"
+        class="w-full px-4 py-2.5 rounded-[14px] border border-black/[0.08] bg-[#eef3fb] text-sm font-medium text-[#1f1f1f] outline-none focus:bg-white focus:border-[#4285f4] focus:ring-4 focus:ring-[#4285f4]/15 transition"
+        placeholder="e.g., Ms. Wang · English Dept."
+      />
+    </div>
+
+    <!-- Student Group Submissions Feed -->
+    <div id="cardsContainer" class="flex flex-col gap-5">
+      <div class="text-center py-14 text-[#747775] bg-white/80 rounded-[24px] border border-white">
+        Loading student group visions...
+      </div>
+    </div>
+  </main>
+
+  <!-- Non-Blocking Toast Container -->
+  <div id="toastContainer" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    let currentFingerprint = "";
+
+    // Restore saved teacher name from localStorage
+    const authorInputEl = document.getElementById("teacherAuthorInput");
+    const savedAuthor = localStorage.getItem("gemini_visiting_teacher_name");
+    if (savedAuthor) authorInputEl.value = savedAuthor;
+    authorInputEl.addEventListener("input", () => {
+      localStorage.setItem("gemini_visiting_teacher_name", authorInputEl.value);
+    });
+
+    function showToast(msg, isError = false) {
+      const box = document.getElementById("toastContainer");
+      const t = document.createElement("div");
+      t.className = `px-5 py-2.5 rounded-full ${isError ? "bg-[#c5221f]" : "bg-[#188038]"} text-white text-sm font-medium shadow-xl`;
+      t.textContent = msg;
+      box.appendChild(t);
+      setTimeout(() => t.remove(), 3200);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function fillQuickComment(id, text) {
+      const input = document.getElementById(`input-${id}`);
+      if (input) {
+        input.value = text;
+        input.focus();
+      }
+    }
+
+    async function loadSubmissions(isManual = false) {
+      try {
+        const res = await fetch("/api/visions");
+        const json = await res.json();
+        const container = document.getElementById("cardsContainer");
+
+        if (!json.success || !json.data.length) {
+          currentFingerprint = "";
+          container.innerHTML = `
+            <div class="text-center py-14 px-6 bg-white/90 rounded-[24px] border border-white shadow-[0_10px_30px_-10px_rgba(23,35,64,0.08)]">
+              <div class="text-[16px] font-bold text-[#1f1f1f] mb-1">No Group Submissions Yet</div>
+              <div class="text-[13.5px] text-[#747775]">Student groups are currently writing and generating their 2047 cities. Tap Refresh in a moment!</div>
+            </div>
+          `;
+          if (isManual) showToast("Checked for new submissions.");
+          return;
+        }
+
+        const nextFingerprint = json.data.map(v => `${v._id}:${(v.comments || []).length}`).join("|");
+        if (!isManual && nextFingerprint === currentFingerprint) {
+          return;
+        }
+
+        // Preserve any draft comment text currently typed in inputs before re-rendering
+        const draftCache = {};
+        json.data.forEach(item => {
+          const existingInput = document.getElementById(`input-${item._id}`);
+          if (existingInput && existingInput.value) {
+            draftCache[item._id] = existingInput.value;
+          }
+        });
+
+        currentFingerprint = nextFingerprint;
+
+        container.innerHTML = json.data.map(item => `
+          <article class="bg-white rounded-[26px] border border-black/[0.08] shadow-[0_12px_36px_-10px_rgba(23,35,64,0.08)] overflow-hidden">
+            <div class="relative">
+              <img class="w-full h-[240px] sm:h-[280px] object-cover block bg-[#0f172a]" src="${item.imageDataUrl}" alt="${escapeHtml(item.cityTitle)}" />
+              <span class="absolute top-3 left-3 text-xs font-bold px-3.5 py-1.5 rounded-full bg-white/95 backdrop-blur-md text-[#4285f4] shadow-sm">
+                ${escapeHtml(item.groupName)}
+              </span>
+            </div>
+
+            <div class="p-5 flex flex-col gap-3.5">
+              <div class="flex items-center justify-between gap-2">
+                <h2 class="text-[19px] font-bold bg-gradient-to-r from-[#4285f4] via-[#9b72cb] to-[#d96570] bg-clip-text text-transparent">
+                  ${escapeHtml(item.cityTitle)}
+                </h2>
+                <span class="text-xs text-[#747775] shrink-0">
+                  ${new Date(item.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                </span>
+              </div>
+
+              <p class="text-[14.5px] leading-relaxed text-[#1f1f1f] bg-[#eef3fb] p-4 rounded-[16px]">
+                ${escapeHtml(item.essayText)}
+              </p>
+
+              ${(item.keyElements && item.keyElements.length) ? `
+                <div class="flex flex-wrap gap-1.5">
+                  ${item.keyElements.map(el => `
+                    <span class="text-[11.5px] font-medium px-2.5 py-1 rounded-full bg-[#f8fafd] border border-black/[0.07] text-[#444746]">
+                      ✦ ${escapeHtml(el)}
+                    </span>
+                  `).join("")}
+                </div>
+              ` : ""}
+
+              <!-- One-Tap Quick Praise Chips -->
+              <div class="flex gap-1.5 overflow-x-auto pb-0.5 pt-0.5">
+                <button type="button" onclick="fillQuickComment('${item._id}', 'Brilliant imagination and vivid future details!')" class="border border-black/[0.08] bg-white hover:bg-[#eef3fb] text-[#444746] text-xs px-3 py-1.5 rounded-full whitespace-nowrap transition cursor-pointer">
+                  Brilliant imagination!
+                </button>
+                <button type="button" onclick="fillQuickComment('${item._id}', 'Great accuracy with the simple future tense!')" class="border border-black/[0.08] bg-white hover:bg-[#eef3fb] text-[#444746] text-xs px-3 py-1.5 rounded-full whitespace-nowrap transition cursor-pointer">
+                  Great future tense!
+                </button>
+                <button type="button" onclick="fillQuickComment('${item._id}', 'Eco-friendly and inspiring vision for 2047!')" class="border border-black/[0.08] bg-white hover:bg-[#eef3fb] text-[#444746] text-xs px-3 py-1.5 rounded-full whitespace-nowrap transition cursor-pointer">
+                  Inspiring eco-vision!
+                </button>
+              </div>
+
+              <!-- Comment Input + WebGL2 Specular Post Button -->
+              <div class="flex items-center gap-2.5 pt-1">
+                <input
+                  type="text"
+                  id="input-${item._id}"
+                  value="${escapeHtml(draftCache[item._id] || '')}"
+                  onkeydown="if(event.key==='Enter') postComment('${item._id}', document.getElementById('postBtn-${item._id}'))"
+                  class="flex-1 px-4 py-2.5 rounded-full border border-[#4285f4]/35 text-sm outline-none focus:border-[#4285f4] focus:ring-4 focus:ring-[#4285f4]/15 transition"
+                  placeholder="Write a comment to display on the big screen..."
+                />
+                <button
+                  id="postBtn-${item._id}"
+                  data-specular
+                  data-size="sm"
+                  data-radius="999"
+                  data-tint="#171b26"
+                  data-tint-opacity="0.95"
+                  data-text-color="#ffffff"
+                  data-line-color="#8ab4f8"
+                  onclick="postComment('${item._id}', this)"
+                >
+                  Post
+                </button>
+              </div>
+
+              <!-- Live Reviews List -->
+              ${(item.comments && item.comments.length) ? `
+                <div class="border-t border-black/[0.08] pt-3 flex flex-col gap-2">
+                  <div class="text-[11.5px] font-bold uppercase tracking-wider text-[#747775]">
+                    Live Reviews (${item.comments.length})
+                  </div>
+                  ${item.comments.slice().reverse().map(c => `
+                    <div class="text-[13px] text-[#444746] bg-[#f8fafd] px-3.5 py-2 rounded-[12px] border border-black/[0.05]">
+                      <strong class="text-[#4285f4]">${escapeHtml(c.author)}:</strong> ${escapeHtml(c.text)}
+                    </div>
+                  `).join("")}
+                </div>
+              ` : ""}
+            </div>
+          </article>
+        `).join("");
+
+        if (window.initSpecularButtons) window.initSpecularButtons();
+        if (isManual) showToast("Feed updated!");
+      } catch (e) {
+        if (isManual) showToast("Failed to load submissions.", true);
+      }
+    }
+
+    async function postComment(visionId, btnEl) {
+      const input = document.getElementById(`input-${visionId}`);
+      const author = authorInputEl.value.trim() || "Visiting Teacher";
+      const text = input.value.trim();
+
+      if (!text) {
+        showToast("Please write a comment before posting.", true);
+        input.focus();
+        return;
+      }
+
+      if (btnEl) {
+        btnEl.disabled = true;
+        if (btnEl.setSpecularLabel) btnEl.setSpecularLabel("Posting...");
+      }
+
+      try {
+        const res = await fetch(`/api/visions/${visionId}/comments`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ author, text })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) throw new Error(data.message || "Failed to post");
+
+        input.value = "";
+        showToast("Review posted live to the Big Screen!");
+        await loadSubmissions(true);
+      } catch (err) {
+        showToast(err.message, true);
+        if (btnEl) {
+          btnEl.disabled = false;
+          if (btnEl.setSpecularLabel) btnEl.setSpecularLabel("Post");
+        }
+      }
+    }
+
+    loadSubmissions();
+    setInterval(() => loadSubmissions(false), 5000);
+  </script>
+</body>
+</html>

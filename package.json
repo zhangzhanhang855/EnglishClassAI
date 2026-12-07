@@ -1,0 +1,17 @@
+{
+  "name": "gemini-future-city-studio",
+  "version": "1.1.0",
+  "description": "Gemini-styled AI Vision & Future City Classroom Studio with Admin Console",
+  "main": "server.js",
+  "scripts": {
+    "start": "node --max-old-space-size=360 server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.1",
+    "mongoose": "^8.8.1"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

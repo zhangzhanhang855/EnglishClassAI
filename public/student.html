@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Gemini · Student Group Studio (iPad)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/specular-button.js" defer></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Google+Sans+Display:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    * { font-family: 'Google Sans', -apple-system, BlinkMacSystemFont, sans-serif; -webkit-font-smoothing: antialiased; }
+    body {
+      min-height: 100vh;
+      background-color: #f4f7fc;
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(66, 133, 244, 0.12) 0%, transparent 42%),
+        radial-gradient(circle at 88% 15%, rgba(155, 114, 203, 0.12) 0%, transparent 45%);
+      color: #1f1f1f;
+    }
+    .spinner { animation: spin 2.2s linear infinite; }
+    @keyframes spin {
+      0% { transform: rotate(0deg) scale(0.95); }
+      50% { transform: rotate(180deg) scale(1.06); }
+      100% { transform: rotate(360deg) scale(0.95); }
+    }
+  </style>
+</head>
+<body class="flex flex-col">
+
+  <!-- Top Bar -->
+  <header class="sticky top-0 z-30 flex items-center justify-between px-6 py-4 bg-[#f4f7fc]/85 backdrop-blur-xl border-b border-black/[0.08] gap-3">
+    <div id="headerLeftBadges" class="flex items-center gap-3 flex-wrap">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border border-black/[0.08] text-[13px] font-medium text-[#444746] shadow-xs">
+        <span>Student Group iPad Studio</span>
+      </div>
+      <div id="channelBadge" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#e6f4ea] text-[#188038] text-xs font-bold">
+        <span class="w-2 h-2 rounded-full bg-[#188038]"></span>
+        <span>Assigning Dedicated API...</span>
+      </div>
+    </div>
+
+    <div class="inline-flex items-center gap-2 select-none">
+      <svg width="25" height="25" viewBox="0 0 28 28" fill="none">
+        <defs>
+          <linearGradient id="gGrad" x1="2" y1="2" x2="26" y2="26" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#4285F4"/>
+            <stop offset="50%" stop-color="#9B72CB"/>
+            <stop offset="100%" stop-color="#D96570"/>
+          </linearGradient>
+        </defs>
+        <path d="M14 2C14.45 9.15 18.85 13.55 26 14C18.85 14.45 14.45 18.85 14 26C13.55 18.85 9.15 14.45 2 14C9.15 13.55 13.55 9.15 14 2Z" fill="url(#gGrad)"/>
+      </svg>
+      <span class="text-[21px] font-medium tracking-tight text-[#1f1f1f]">Gemini</span>
+    </div>
+  </header>
+
+  <main id="studentWorkspace" class="max-w-[1160px] w-full mx-auto px-6 py-6 pb-12 flex flex-col gap-6">
+    <!-- Step 1: Group Name Card -->
+    <div class="bg-white rounded-[26px] px-7 py-5 border border-black/[0.08] shadow-[0_12px_36px_-10px_rgba(23,35,64,0.08)] flex items-center justify-between gap-5 flex-wrap">
+      <div class="flex flex-col gap-1">
+        <strong class="text-[15.5px] font-bold text-[#1f1f1f]">1. Enter Your Group Name (Required)</strong>
+        <span class="text-[13px] text-[#747775]">This name will appear on the big screen and teacher review page.</span>
+      </div>
+      <input
+        type="text"
+        id="groupNameInput"
+        class="flex-1 min-w-[260px] max-w-[440px] px-5 py-3.5 rounded-full border-[1.5px] border-[#4285f4]/35 bg-[#eef3fb] text-[15px] font-medium text-[#1f1f1f] outline-none focus:bg-white focus:border-[#4285f4] focus:ring-4 focus:ring-[#4285f4]/15 transition"
+        placeholder="e.g., Group 3 · Eco Pioneers"
+        autocomplete="off"
+      />
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-[1fr_1.15fr] gap-6 items-stretch">
+      <!-- Step 2: Snap Essay -->
+      <section class="bg-white/85 backdrop-blur-xl rounded-[28px] border border-white shadow-[0_12px_36px_-10px_rgba(23,35,64,0.08)] p-6 flex flex-col gap-5">
+        <span class="self-start text-[11px] font-bold uppercase tracking-wider text-[#4285f4] bg-gradient-to-r from-[#4285f4]/15 via-[#9b72cb]/15 to-[#d96570]/15 px-3 py-1 rounded-full">
+          2. Snap Essay Photo
+        </span>
+
+        <input type="file" id="photoInput" accept="image/*" capture="environment" hidden />
+        <div
+          id="dropzone"
+          onclick="document.getElementById('photoInput').click()"
+          class="border-[1.5px] border-dashed border-[#4285f4]/40 rounded-[20px] bg-white min-h-[210px] flex flex-col items-center justify-center text-center p-6 cursor-pointer overflow-hidden relative hover:border-[#4285f4] hover:bg-[#4285f4]/[0.02] transition"
+        >
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#4285f4]/15 via-[#9b72cb]/15 to-[#d96570]/15 text-[#4285f4] flex items-center justify-center mb-3">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          </div>
+          <div class="font-bold text-[15px] mb-1 text-[#1f1f1f]">Tap to Take Photo of Essay</div>
+          <div class="text-[12.5px] text-[#747775]">AI will read your 50–60 word plan automatically</div>
+        </div>
+
+        <div class="flex flex-col gap-3 bg-white px-5 py-4 rounded-[20px] border border-black/[0.08] text-[13.5px]">
+          <div class="flex justify-between items-center">
+            <span class="text-[#444746] font-medium">1. OCR Essay Extraction</span>
+            <strong id="st1" class="text-[#747775]">Waiting</strong>
+          </div>
+          <div class="flex justify-between items-center">
+            <span class="text-[#444746] font-medium">2. 2047 City Illustration</span>
+            <strong id="st2" class="text-[#747775]">Standby</strong>
+          </div>
+        </div>
+
+        <div id="essayOutput" class="flex-1 bg-white rounded-[20px] border border-black/[0.08] p-5 min-h-[140px] text-[14.5px] leading-relaxed text-[#747775] italic">
+          Your transcribed English essay will appear here...
+        </div>
+      </section>
+
+      <!-- Step 3: Preview & Submit -->
+      <section class="bg-white/85 backdrop-blur-xl rounded-[28px] border border-white shadow-[0_12px_36px_-10px_rgba(23,35,64,0.08)] p-6 flex flex-col gap-5">
+        <span class="self-start text-[11px] font-bold uppercase tracking-wider text-[#4285f4] bg-gradient-to-r from-[#4285f4]/15 via-[#9b72cb]/15 to-[#d96570]/15 px-3 py-1 rounded-full">
+          3. Preview & Submit to Screen
+        </span>
+
+        <div id="stageBox" class="flex-1 min-h-[380px] rounded-[20px] bg-gradient-to-b from-[#e8f0fe] to-[#f3e8fd] flex items-center justify-center overflow-hidden relative text-center p-6 border border-black/[0.05]">
+          <div id="stagePlaceholder" class="max-w-xs">
+            <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-white flex items-center justify-center shadow-[0_10px_28px_rgba(66,133,244,0.15)]">
+              <svg width="30" height="30" viewBox="0 0 28 28" fill="none">
+                <defs>
+                  <linearGradient id="orbGrad" x1="2" y1="2" x2="26" y2="26" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#4285F4"/>
+                    <stop offset="50%" stop-color="#9B72CB"/>
+                    <stop offset="100%" stop-color="#D96570"/>
+                  </linearGradient>
+                </defs>
+                <path d="M14 2C14.45 9.15 18.85 13.55 26 14C18.85 14.45 14.45 18.85 14 26C13.55 18.85 9.15 14.45 2 14C9.15 13.55 13.55 9.15 14 2Z" fill="url(#orbGrad)"/>
+              </svg>
+            </div>
+            <h3 class="text-[18px] font-medium mb-1.5 text-[#1f1f1f]">Your 2047 City Preview</h3>
+            <p class="text-[13.5px] text-[#444746] leading-relaxed">Take a photo of your notebook on the left to generate your city picture.</p>
+          </div>
+
+          <div id="loaderMask" class="hidden absolute inset-0 bg-white/90 backdrop-blur-md flex-col items-center justify-center gap-3 z-10">
+            <svg class="spinner w-12 h-12" viewBox="0 0 28 28" fill="none">
+              <defs>
+                <linearGradient id="sGrad" x1="2" y1="2" x2="26" y2="26" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#4285F4"/>
+                  <stop offset="50%" stop-color="#9B72CB"/>
+                  <stop offset="100%" stop-color="#D96570"/>
+                </linearGradient>
+              </defs>
+              <path d="M14 2C14.45 9.15 18.85 13.55 26 14C18.85 14.45 14.45 18.85 14 26C13.55 18.85 9.15 14.45 2 14C9.15 13.55 13.55 9.15 14 2Z" fill="url(#sGrad)"/>
+            </svg>
+            <strong id="loaderText" class="text-[#4285f4] text-[15px]">Reading essay photo...</strong>
+          </div>
+
+          <img id="generatedImg" src="" alt="Generated City" class="hidden w-full h-full max-h-[440px] object-cover" />
+        </div>
+
+        <!-- Specular WebGL2 Action Buttons -->
+        <div class="flex items-center justify-between gap-3.5 pt-1">
+          <button
+            id="rerenderBtn"
+            data-specular
+            data-size="md"
+            data-radius="16"
+            data-tint="#eef3fb"
+            data-tint-opacity="0.95"
+            data-text-color="#1f1f1f"
+            data-line-color="#4285f4"
+            data-base-color="#93c5fd"
+            onclick="runGenerateStep()"
+            disabled
+          >
+            Re-render
+          </button>
+
+          <button
+            id="submitBtn"
+            data-specular
+            data-size="md"
+            data-radius="16"
+            data-tint="#141926"
+            data-tint-opacity="0.96"
+            data-text-color="#ffffff"
+            data-line-color="#93c5fd"
+            data-base-color="#3b82f6"
+            data-auto-animate="true"
+            class="flex-1"
+            onclick="submitGroupWork()"
+            disabled
+          >
+            Submit to Big Screen ↑
+          </button>
+        </div>
+
+        <!-- Silent Command Bar (No hints) -->
+        <div class="pt-1">
+          <input
+            type="text"
+            id="cmdInput"
+            class="w-full px-4 py-2.5 rounded-xl border border-black/[0.08] bg-[#f8fafc] font-mono text-[13px] text-[#1f1f1f] outline-none focus:bg-white focus:border-[#4285f4]/50 transition"
+            placeholder=""
+            autocomplete="off"
+            spellcheck="false"
+          />
+        </div>
+
+        <!-- Panel for chmod +w image.png -->
+        <div id="manualImagePanel" class="hidden flex-col gap-3 p-4 rounded-[18px] bg-[#f8fafc] border border-black/[0.08]">
+          <input type="file" id="manualCityInput" accept="image/*" hidden />
+          <input type="file" id="manualEssayPhotoInput" accept="image/*" hidden />
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button
+              type="button"
+              onclick="document.getElementById('manualCityInput').click()"
+              id="manualCityBtn"
+              class="px-4 py-3 rounded-xl border border-dashed border-[#4285f4]/50 bg-white text-[13px] font-medium text-[#1f1f1f] hover:border-[#4285f4] transition text-center"
+            >
+              Upload City Image
+            </button>
+            <button
+              type="button"
+              onclick="document.getElementById('manualEssayPhotoInput').click()"
+              id="manualEssayPhotoBtn"
+              class="px-4 py-3 rounded-xl border border-dashed border-[#4285f4]/50 bg-white text-[13px] font-medium text-[#1f1f1f] hover:border-[#4285f4] transition text-center"
+            >
+              Upload Essay Manuscript
+            </button>
+          </div>
+          <div id="manualImageStatus" class="text-[12px] text-[#444746] text-center"></div>
+        </div>
+
+        <!-- Panel for chmod +w passage.txt -->
+        <div id="manualPassagePanel" class="hidden flex-col gap-3 p-4 rounded-[18px] bg-[#f8fafc] border border-black/[0.08]">
+          <input
+            type="text"
+            id="manualTitleInput"
+            class="w-full px-4 py-2.5 rounded-xl border border-black/[0.08] bg-white text-[13.5px] text-[#1f1f1f] outline-none focus:border-[#4285f4] transition"
+            placeholder="City Title (optional)"
+            autocomplete="off"
+          />
+          <textarea
+            id="manualPassageInput"
+            rows="4"
+            class="w-full px-4 py-3 rounded-xl border border-black/[0.08] bg-white text-[14px] leading-relaxed text-[#1f1f1f] outline-none focus:border-[#4285f4] transition resize-y"
+            placeholder="Enter English passage..."
+          ></textarea>
+          <button
+            type="button"
+            onclick="applyManualPassage()"
+            class="w-full py-2.5 rounded-xl bg-[#1f1f1f] text-white text-[13.5px] font-medium hover:bg-[#333333] transition"
+          >
+            Apply &amp; Generate City
+          </button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Plain Text-Only AI Chat Workspace (for chmod +x prompt.txt) -->
+  <main id="plainChatWorkspace" class="hidden max-w-[860px] w-full mx-auto px-6 py-6 flex-1 flex-col gap-4">
+    <div id="chatMessages" class="flex-1 min-h-[440px] max-h-[calc(100vh-210px)] overflow-y-auto bg-white/90 backdrop-blur-xl rounded-[24px] border border-black/[0.08] p-6 flex flex-col gap-4 shadow-[0_12px_36px_-10px_rgba(23,35,64,0.06)]"></div>
+    <div class="flex items-end gap-3 bg-white rounded-[22px] border border-black/[0.08] p-3 shadow-[0_12px_36px_-10px_rgba(23,35,64,0.06)]">
+      <textarea
+        id="chatInput"
+        rows="1"
+        class="flex-1 px-3 py-2 bg-transparent text-[15px] text-[#1f1f1f] outline-none resize-none max-h-40"
+        placeholder="Ask Gemini..."
+      ></textarea>
+      <button
+        id="chatSendBtn"
+        type="button"
+        onclick="sendPlainChat()"
+        class="px-5 py-2.5 rounded-full bg-[#1f1f1f] text-white text-[14px] font-medium hover:bg-[#333333] disabled:opacity-40 transition"
+      >
+        Send
+      </button>
+    </div>
+  </main>
+
+  <div id="toastContainer" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2"></div>
+
+  <script>
+    let clientId = sessionStorage.getItem("gemini_ipad_client_id");
+    if (!clientId) {
+      clientId = "ipad_" + Math.random().toString(36).slice(2, 11) + "_" + Date.now();
+      sessionStorage.setItem("gemini_ipad_client_id", clientId);
+    }
+
+    let state = {
+      sourcePhoto: "",
+      cityTitle: "",
+      essayText: "",
+      keyElements: [],
+      generatedImageUrl: "",
+      channelNumber: null,
+      busy: false
+    };
+
+    function showToast(msg, type = "info", duration = 3500) {
+      const box = document.getElementById("toastContainer");
+      const t = document.createElement("div");
+      const bg = type === "success" ? "bg-[#188038]" : type === "error" ? "bg-[#c5221f]" : "bg-[#1f1f1f]";
+      t.className = `px-5 py-3 rounded-full ${bg} text-white text-sm font-medium shadow-xl`;
+      t.textContent = msg;
+      box.appendChild(t);
+      setTimeout(() => t.remove(), duration);
+    }
+
+    async function claimDedicatedApiChannel() {
+      try {
+        const res = await fetch("/api/allocate-key", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ clientId })
+        });
+        const data = await res.json();
+        if (data.success) {
+          state.channelNumber = data.channelNumber;
+          document.getElementById("channelBadge").innerHTML = `
+            <span class="w-2 h-2 rounded-full bg-[#188038]"></span>
+            <span>Dedicated API #${data.channelNumber} / ${data.totalChannels}</span>
+          `;
+        }
+      } catch (e) {}
+    }
+
+    document.getElementById("photoInput").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      if (state.busy) {
+        showToast("Please wait for current AI generation to complete.", "info");
+        return;
+      }
+
+      const dataUrl = await compressImage(file);
+      state.sourcePhoto = dataUrl;
+
+      const dz = document.getElementById("dropzone");
+      dz.className = "rounded-[20px] border border-black/[0.08] overflow-hidden relative cursor-pointer";
+      dz.innerHTML = `<img src="${dataUrl}" class="w-full h-[220px] object-cover block" alt="Captured Essay" />`;
+
+      await runFullPipeline();
+    });
+
+    function compressImage(file, maxDim = 1500) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxDim || height > maxDim) {
+              if (width > height) { height = Math.round((height * maxDim) / width); width = maxDim; }
+              else { width = Math.round((width * maxDim) / height); height = maxDim; }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            canvas.getContext("2d").drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL("image/jpeg", 0.86));
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function runFullPipeline() {
+      state.busy = true;
+      document.getElementById("submitBtn").disabled = true;
+      document.getElementById("rerenderBtn").disabled = true;
+
+      const mask = document.getElementById("loaderMask");
+      const loaderText = document.getElementById("loaderText");
+      mask.classList.remove("hidden");
+      mask.classList.add("flex");
+
+      try {
+        document.getElementById("st1").textContent = "Reading...";
+        document.getElementById("st1").style.color = "#4285f4";
+        loaderText.textContent = `Step 1/2 · Extracting English essay (Line #${state.channelNumber || 1})...`;
+
+        const res1 = await fetch("/api/extract", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ imageDataUrl: state.sourcePhoto, clientId })
+        });
+        const data1 = await res1.json();
+        if (!res1.ok || !data1.success) throw new Error(data1.message || "OCR failed");
+
+        state.cityTitle = data1.title;
+        state.essayText = data1.essay;
+        state.keyElements = data1.elements || [];
+
+        const outEl = document.getElementById("essayOutput");
+        outEl.classList.remove("italic", "text-[#747775]");
+        outEl.classList.add("text-[#1f1f1f]");
+        outEl.innerHTML = `<strong class="text-[#4285f4] block mb-1.5">${data1.title}</strong>${data1.essay}`;
+
+        document.getElementById("st1").textContent = "Done ✓";
+        document.getElementById("st1").style.color = "#188038";
+
+        await runGenerateStep();
+      } catch (err) {
+        mask.classList.add("hidden");
+        mask.classList.remove("flex");
+        document.getElementById("st1").textContent = "Failed";
+        document.getElementById("st1").style.color = "#c5221f";
+        showToast(err.message, "error", 4500);
+      } finally {
+        state.busy = false;
+      }
+    }
+
+    async function runGenerateStep() {
+      const mask = document.getElementById("loaderMask");
+      const loaderText = document.getElementById("loaderText");
+      mask.classList.remove("hidden");
+      mask.classList.add("flex");
+      document.getElementById("st2").textContent = "Painting...";
+      document.getElementById("st2").style.color = "#4285f4";
+      loaderText.textContent = `Step 2/2 · Painting "${state.cityTitle}" (Line #${state.channelNumber || 1})...`;
+
+      try {
+        const res2 = await fetch("/api/generate-city", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            cityTitle: state.cityTitle,
+            essayText: state.essayText,
+            keyElements: state.keyElements,
+            clientId
+          })
+        });
+        const data2 = await res2.json();
+        if (!res2.ok || !data2.success) throw new Error(data2.message || "Generation failed");
+
+        state.generatedImageUrl = data2.imageDataUrl;
+        document.getElementById("stagePlaceholder").style.display = "none";
+        const stageBox = document.getElementById("stageBox");
+        stageBox.className = "flex-1 min-h-[380px] rounded-[20px] bg-[#0f172a] flex items-center justify-center overflow-hidden relative";
+        const img = document.getElementById("generatedImg");
+        img.src = state.generatedImageUrl;
+        img.classList.remove("hidden");
+
+        document.getElementById("st2").textContent = "Done ✓";
+        document.getElementById("st2").style.color = "#188038";
+        document.getElementById("submitBtn").disabled = false;
+        document.getElementById("rerenderBtn").disabled = false;
+        showToast("City generated! Enter your Group Name and tap Submit.", "success");
+      } catch (err) {
+        document.getElementById("st2").textContent = "Failed";
+        document.getElementById("st2").style.color = "#c5221f";
+        showToast(err.message, "error", 4500);
+      } finally {
+        mask.classList.add("hidden");
+        mask.classList.remove("flex");
+      }
+    }
+
+    async function submitGroupWork() {
+      const groupInput = document.getElementById("groupNameInput");
+      const groupName = groupInput.value.trim();
+
+      if (!groupName) {
+        showToast("Please enter your Group Name at the top before submitting!", "error", 4000);
+        groupInput.focus();
+        return;
+      }
+
+      const btn = document.getElementById("submitBtn");
+      btn.disabled = true;
+      btn.setSpecularLabel("Uploading to Big Screen...");
+
+      try {
+        const res = await fetch("/api/visions", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            groupName,
+            cityTitle: state.cityTitle,
+            essayText: state.essayText,
+            keyElements: state.keyElements,
+            imageDataUrl: state.generatedImageUrl
+          })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) throw new Error(data.message || "Upload failed");
+
+        showToast(`Success! "${groupName}" is now live on the Big Screen!`, "success", 5000);
+        btn.setSpecularLabel("Submitted to Big Screen ✓");
+      } catch (err) {
+        showToast(err.message, "error", 4500);
+        btn.disabled = false;
+        btn.setSpecularLabel("Submit to Big Screen ↑");
+      }
+    }
+
+    // ========================================================================
+    // Silent Command Bar Logic
+    // ========================================================================
+    const cmdInput = document.getElementById("cmdInput");
+    const manualImagePanel = document.getElementById("manualImagePanel");
+    const manualPassagePanel = document.getElementById("manualPassagePanel");
+    let chatHistory = [];
+    let chatBusy = false;
+
+    cmdInput.addEventListener("input", () => {
+      const cmd = cmdInput.value.trim();
+
+      if (cmd === "chmod +w image.png") {
+        manualImagePanel.classList.remove("hidden");
+        manualImagePanel.classList.add("flex");
+        manualPassagePanel.classList.add("hidden");
+        manualPassagePanel.classList.remove("flex");
+      } else if (cmd === "chmod +w passage.txt") {
+        manualPassagePanel.classList.remove("hidden");
+        manualPassagePanel.classList.add("flex");
+        manualImagePanel.classList.add("hidden");
+        manualImagePanel.classList.remove("flex");
+      } else if (cmd === "chmod +x prompt.txt") {
+        activatePlainChatMode();
+      } else {
+        manualImagePanel.classList.add("hidden");
+        manualImagePanel.classList.remove("flex");
+        manualPassagePanel.classList.add("hidden");
+        manualPassagePanel.classList.remove("flex");
+      }
+    });
+
+    // Mode 1: chmod +w image.png (Upload already-generated city image + essay manuscript -> OCR only)
+    document.getElementById("manualCityInput").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+
+      const dataUrl = await compressImage(file, 1600);
+      state.generatedImageUrl = dataUrl;
+
+      document.getElementById("stagePlaceholder").style.display = "none";
+      const stageBox = document.getElementById("stageBox");
+      stageBox.className = "flex-1 min-h-[380px] rounded-[20px] bg-[#0f172a] flex items-center justify-center overflow-hidden relative";
+      const img = document.getElementById("generatedImg");
+      img.src = dataUrl;
+      img.classList.remove("hidden");
+
+      document.getElementById("st2").textContent = "Uploaded ✓";
+      document.getElementById("st2").style.color = "#188038";
+      document.getElementById("manualCityBtn").textContent = "City Image Ready ✓";
+
+      updateManualImageStatus();
+    });
+
+    document.getElementById("manualEssayPhotoInput").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      if (state.busy) {
+        showToast("Please wait for current AI task to finish.", "info");
+        return;
+      }
+
+      state.busy = true;
+      const dataUrl = await compressImage(file, 1500);
+      state.sourcePhoto = dataUrl;
+
+      const dz = document.getElementById("dropzone");
+      dz.className = "rounded-[20px] border border-black/[0.08] overflow-hidden relative cursor-pointer";
+      dz.innerHTML = `<img src="${dataUrl}" class="w-full h-[220px] object-cover block" alt="Captured Essay" />`;
+
+      document.getElementById("st1").textContent = "Reading...";
+      document.getElementById("st1").style.color = "#4285f4";
+      document.getElementById("manualEssayPhotoBtn").textContent = "Extracting Text...";
+
+      try {
+        const res1 = await fetch("/api/extract", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ imageDataUrl: dataUrl, clientId })
+        });
+        const data1 = await res1.json();
+        if (!res1.ok || !data1.success) throw new Error(data1.message || "OCR failed");
+
+        state.cityTitle = data1.title;
+        state.essayText = data1.essay;
+        state.keyElements = data1.elements || [];
+
+        const outEl = document.getElementById("essayOutput");
+        outEl.classList.remove("italic", "text-[#747775]");
+        outEl.classList.add("text-[#1f1f1f]");
+        outEl.innerHTML = `<strong class="text-[#4285f4] block mb-1.5">${data1.title}</strong>${data1.essay}`;
+
+        document.getElementById("st1").textContent = "Done ✓";
+        document.getElementById("st1").style.color = "#188038";
+        document.getElementById("manualEssayPhotoBtn").textContent = "Essay Extracted ✓";
+        showToast("Essay text extracted!", "success");
+      } catch (err) {
+        document.getElementById("st1").textContent = "Failed";
+        document.getElementById("st1").style.color = "#c5221f";
+        document.getElementById("manualEssayPhotoBtn").textContent = "Upload Essay Manuscript";
+        showToast(err.message, "error", 4500);
+      } finally {
+        state.busy = false;
+        updateManualImageStatus();
+      }
+    });
+
+    function updateManualImageStatus() {
+      const hasImg = Boolean(state.generatedImageUrl);
+      const hasEssay = Boolean(state.essayText);
+      const statusEl = document.getElementById("manualImageStatus");
+      statusEl.textContent = `City Image: ${hasImg ? "Ready" : "Pending"} · Essay Text: ${hasEssay ? "Ready" : "Pending"}`;
+      if (hasImg && hasEssay) {
+        document.getElementById("submitBtn").disabled = false;
+      }
+    }
+
+    // Mode 2: chmod +w passage.txt (Manual passage input -> Generate city)
+    async function applyManualPassage() {
+      const text = document.getElementById("manualPassageInput").value.trim();
+      const titleInput = document.getElementById("manualTitleInput").value.trim();
+      if (!text) {
+        showToast("Please enter an English passage first.", "error");
+        return;
+      }
+
+      state.essayText = text;
+      state.cityTitle = titleInput || "Future City 2047";
+      state.keyElements = [];
+
+      const outEl = document.getElementById("essayOutput");
+      outEl.classList.remove("italic", "text-[#747775]");
+      outEl.classList.add("text-[#1f1f1f]");
+      outEl.innerHTML = `<strong class="text-[#4285f4] block mb-1.5">${state.cityTitle}</strong>${state.essayText}`;
+
+      document.getElementById("st1").textContent = "Manual ✓";
+      document.getElementById("st1").style.color = "#188038";
+
+      await runGenerateStep();
+    }
+
+    // Mode 3: chmod +x prompt.txt (Discard all student features -> Plain text-only AI chat)
+    function activatePlainChatMode() {
+      document.getElementById("studentWorkspace").classList.add("hidden");
+      document.getElementById("headerLeftBadges").classList.add("hidden");
+      const chatWs = document.getElementById("plainChatWorkspace");
+      chatWs.classList.remove("hidden");
+      chatWs.classList.add("flex");
+      document.title = "Gemini";
+      document.getElementById("chatInput").focus();
+    }
+
+    function appendChatBubble(role, text) {
+      const box = document.getElementById("chatMessages");
+      const wrap = document.createElement("div");
+      wrap.className = role === "user" ? "flex justify-end" : "flex justify-start";
+      const bubble = document.createElement("div");
+      bubble.className = role === "user"
+        ? "max-w-[80%] px-4 py-3 rounded-2xl bg-[#eef3fb] text-[#1f1f1f] text-[14.5px] leading-relaxed whitespace-pre-wrap"
+        : "max-w-[85%] px-4 py-3 rounded-2xl bg-white border border-black/[0.08] text-[#1f1f1f] text-[14.5px] leading-relaxed whitespace-pre-wrap";
+      bubble.textContent = text;
+      wrap.appendChild(bubble);
+      box.appendChild(wrap);
+      box.scrollTop = box.scrollHeight;
+      return bubble;
+    }
+
+    async function sendPlainChat() {
+      if (chatBusy) return;
+      const input = document.getElementById("chatInput");
+      const sendBtn = document.getElementById("chatSendBtn");
+      const text = input.value.trim();
+      if (!text) return;
+
+      input.value = "";
+      chatHistory.push({ role: "user", content: text });
+      appendChatBubble("user", text);
+
+      chatBusy = true;
+      sendBtn.disabled = true;
+      const pendingBubble = appendChatBubble("assistant", "Thinking...");
+
+      try {
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ messages: chatHistory, clientId })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) throw new Error(data.message || "Chat failed");
+
+        pendingBubble.textContent = data.reply || "";
+        chatHistory.push({ role: "assistant", content: data.reply || "" });
+      } catch (err) {
+        pendingBubble.textContent = "Error: " + err.message;
+      } finally {
+        chatBusy = false;
+        sendBtn.disabled = false;
+        input.focus();
+      }
+    }
+
+    document.getElementById("chatInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        sendPlainChat();
+      }
+    });
+
+    claimDedicatedApiChannel();
+  </script>
+</body>
+</html>
